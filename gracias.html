@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>¡Gracias! Respuestas enviadas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f5; --panel:#ffffff; --ink:#142033; --muted:#5b6b82; --line:#d8e0ea;
+  --navy:#10233f; --navy2:#1b3a66; --amber:#f2a900; --chip:#f2f5f9; --radius:18px;
+  --shadow:0 10px 30px rgba(16,35,63,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c1422;--panel:#141f31;--ink:#eef3fa;--muted:#a7b6ca;--line:#2a3a52;
+  --navy:#0a1830;--navy2:#24497e;--chip:#1b2a42;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 60px}
+.hero{background:linear-gradient(150deg,var(--navy) 0%,var(--navy2) 78%);color:#fff;border-radius:0 0 28px 28px;
+  padding:34px 22px 26px;margin:0 -16px 18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;opacity:.14;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 31px,#fff 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,#fff 31px 32px)}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(1.7rem,6vw,2.5rem);line-height:1.08;margin:0 0 10px;letter-spacing:-.02em;max-width:18ch}
+.hero p{margin:0;color:#cfe0f4;line-height:1.55;max-width:56ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 20px}
+.icon{width:52px;height:52px;border-radius:14px;background:var(--navy);color:var(--amber);display:grid;place-items:center;margin-bottom:14px}
+.icon svg{width:28px;height:28px}
+h2{font-size:1.45rem;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+.lead{color:var(--muted);line-height:1.55;margin:0 0 16px}
+.note{background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.55;color:var(--muted);font-size:.94rem;margin:0}
+.note strong{color:var(--ink)}
+.foot{color:var(--muted);font-size:.88rem;line-height:1.55;text-align:center;margin:20px 6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>¡Gracias! Ya tengo tus respuestas</h1>
+    <p>Me han llegado bien. No tienes que hacer nada más.</p>
+  </header>
+  <main class="card">
+    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>Me has ayudado mucho</h2>
+    <p class="lead">Con tus tiempos puedo entender mejor dónde se va de verdad el trabajo en un estudio de licitación.</p>
+    <p class="note"><strong>Si marcaste que te gustaría probar un piloto,</strong> te escribiré en los próximos días. Y si se te ocurre algo más, cuéntamelo directamente.</p>
+  </main>
+  <p class="foot">Un abrazo,<br>Borja</p>
+</div>
+</body>
+</html>

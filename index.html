@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>¿Cuánto tiempo te lleva estudiar una licitación?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f5; --panel:#ffffff; --ink:#142033; --muted:#5b6b82; --line:#d8e0ea;
+  --navy:#10233f; --navy2:#1b3a66; --amber:#f2a900; --amber-ink:#7a5200;
+  --chip:#f2f5f9; --chip-on:#10233f; --ok:#0e7a5f; --radius:18px;
+  --shadow:0 10px 30px rgba(16,35,63,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c1422;--panel:#141f31;--ink:#eef3fa;--muted:#a7b6ca;--line:#2a3a52;
+  --navy:#0a1830;--navy2:#24497e;--chip:#1b2a42;--chip-on:#f2a900;--amber-ink:#ffd166;
+  --shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 120px}
+
+/* Hero */
+.hero{background:linear-gradient(150deg,var(--navy) 0%,var(--navy2) 78%);color:#fff;border-radius:0 0 28px 28px;
+  padding:34px 22px 26px;margin:0 -16px 18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;opacity:.14;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 31px,#fff 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,#fff 31px 32px)}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(1.7rem,6vw,2.5rem);line-height:1.08;margin:0 0 10px;letter-spacing:-.02em;max-width:18ch}
+.hero p{margin:0;color:#cfe0f4;line-height:1.55;max-width:56ch}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hero .meta span{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 12px;font-size:.85rem;font-weight:600}
+
+/* Progress */
+.progress{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px}
+.progress .row{display:flex;justify-content:space-between;align-items:baseline;font-size:.88rem;font-weight:700}
+.progress .row span:last-child{color:var(--muted);font-family:"IBM Plex Mono",monospace;font-weight:500}
+.bar{height:8px;background:var(--line);border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:12.5%;background:var(--amber);border-radius:99px;transition:width .35s ease}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none} html{scroll-behavior:auto}}
+
+/* Card / steps */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 20px}
+.step{display:none}
+.step.active{display:block}
+.step .icon{width:52px;height:52px;border-radius:14px;background:var(--navy);color:var(--amber);
+  display:grid;place-items:center;margin-bottom:14px}
+.step .icon svg{width:28px;height:28px}
+.step h2{font-size:1.45rem;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+.step .lead{color:var(--muted);line-height:1.55;margin:0 0 20px}
+.q{margin:22px 0}
+.q>label,.q legend{font-weight:700;display:block;margin-bottom:10px;line-height:1.4}
+.q .hint{font-weight:500;color:var(--muted);font-size:.9rem;display:block;margin-top:2px}
+fieldset.q{border:0;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{border:2px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;
+  padding:10px 16px;font-weight:600;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--chip-on);border-color:var(--chip-on);color:#fff}
+@media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{color:#1a1400}}
+.chip:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* Number / hours */
+.numrow{display:flex;align-items:center;gap:12px}
+.stepper{width:48px;height:48px;flex:0 0 48px;border-radius:14px;border:2px solid var(--line);
+  background:var(--chip);color:var(--ink);font-size:1.4rem;font-weight:800;line-height:1}
+.numval{flex:1;text-align:center;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:8px}
+.numval b{font-family:"IBM Plex Mono",monospace;font-size:1.7rem;display:block;line-height:1.1}
+.numval span{font-size:.82rem;color:var(--muted);font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--amber);margin:2px 0 0}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;font-family:"IBM Plex Mono",monospace}
+
+input[type=text],input[type=email],textarea{width:100%;border:2px solid var(--line);background:var(--panel);
+  color:var(--ink);border-radius:12px;padding:13px 14px;min-height:48px}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+
+/* Summary */
+.sum-total{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.sum-total div{background:var(--navy);color:#fff;border-radius:16px;padding:16px}
+.sum-total b{font-family:"IBM Plex Mono",monospace;font-size:1.9rem;display:block;color:var(--amber);line-height:1.1}
+.sum-total span{font-size:.88rem;color:#cfe0f4;font-weight:600}
+.srow{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}
+.srow:last-child{border-bottom:0}
+.srow .track{grid-column:1/-1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.srow .track i{display:block;height:100%;background:var(--amber)}
+.srow b{font-family:"IBM Plex Mono",monospace}
+.note{background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.55;color:var(--muted);font-size:.94rem}
+.note strong{color:var(--ink)}
+
+/* Nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--panel) 94%,transparent);
+  backdrop-filter:blur(8px);border-top:1px solid var(--line);
+  padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.nav .inner{max-width:760px;margin:0 auto;display:flex;gap:10px}
+.btn{border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);
+  font-weight:800;padding:12px 18px;min-height:52px}
+.btn.primary{flex:1;background:var(--amber);border-color:var(--amber);color:#1a1400;font-size:1.02rem}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{flex:0 0 auto}
+.btn.wide{width:100%;margin-top:10px}
+.btn.mail{background:var(--navy);border-color:var(--navy);color:#fff;width:100%;font-size:1.05rem;padding:15px}
+@media (prefers-color-scheme:dark){.btn.mail{background:var(--amber);border-color:var(--amber);color:#1a1400}}
+.status{margin-top:12px;font-weight:700;color:var(--ok);min-height:1.4em;text-align:center;line-height:1.5}
+.status.error{color:#c0392b}
+@media (prefers-color-scheme:dark){.status.error{color:#ff9d8a}}
+.btn.mail:disabled{opacity:.55;cursor:wait}
+.foot{color:var(--muted);font-size:.88rem;line-height:1.55;text-align:center;margin:20px 6px 0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>¿Cuánto tiempo te lleva estudiar una licitación?</h1>
+    <p>Hola, soy Borja. Estoy recogiendo, de personas que conozco del sector, cuánto tiempo real lleva cada fase de un estudio. Sin datos de empresa ni de ofertas: solo tus tiempos aproximados.</p>
+    <div class="meta"><span>⏱ 3–4 minutos</span><span>8 pasos cortos</span><span>Sin registro</span></div>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="row"><span id="stepLabel">Volumen de trabajo</span><span id="stepCount">Paso 1 de 8</span></div>
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+
+  <main class="card" id="card">
+    <!-- 1 -->
+    <section class="step active" data-title="Volumen de trabajo">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div>
+      <h2>Primero, el volumen</h2>
+      <p class="lead">Piensa en un mes normal de tu departamento de estudios.</p>
+      <div class="q">
+        <label id="lblLic">¿Cuántas licitaciones estudiáis al mes, de media?</label>
+        <div class="numrow">
+          <button type="button" class="stepper" data-num="licitaciones" data-delta="-1" aria-label="Una menos">−</button>
+          <div class="numval"><b id="val-licitaciones">4</b><span>licitaciones / mes</span></div>
+          <button type="button" class="stepper" data-num="licitaciones" data-delta="1" aria-label="Una más">+</button>
+        </div>
+        <input type="range" id="rng-licitaciones" min="0" max="30" step="1" value="4" aria-labelledby="lblLic">
+        <div class="scale"><span>0</span><span>15</span><span>30</span></div>
+      </div>
+      <fieldset class="q" data-group="presentadas" data-single="1">
+        <legend>De las que llegan, ¿cuántas acabáis presentando?</legend>
+        <div class="chips">
+          <button type="button" class="chip">Casi todas</button><button type="button" class="chip">La mitad, más o menos</button>
+          <button type="button" class="chip">1 de cada 3</button><button type="button" class="chip">1 de cada 4 o menos</button>
+        </div>
+      </fieldset>
+      <fieldset class="q" data-group="duracion" data-single="1">
+        <legend>¿Cuánto dura un estudio típico, desde que llega el pliego hasta que se presenta?</legend>
+        <div class="chips">
+          <button type="button" class="chip">1–3 días</button><button type="button" class="chip">4–7 días</button>
+          <button type="button" class="chip">1–2 semanas</button><button type="button" class="chip">Más de 2 semanas</button>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- 2 -->
+    <section class="step" data-title="Leer el pliego">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></div>
+      <h2>Leer y entender el pliego</h2>
+      <p class="lead">Un pliego típico, de unas 80 páginas, con sus anexos.</p>
+      <div class="q">
+        <label id="lblPliego">Horas que te lleva leerlo y sacar lo importante</label>
+        <div class="numrow">
+          <button type="button" class="stepper" data-num="pliego" data-delta="-0.5" aria-label="Media hora menos">−</button>
+          <div class="numval"><b id="val-pliego">4</b><span>horas por licitación</span></div>
+          <button type="button" class="stepper" data-num="pliego" data-delta="0.5" aria-label="Media hora más">+</button>
+        </div>
+        <input type="range" id="rng-pliego" min="0" max="24" step="0.5" value="4" aria-labelledby="lblPliego">
+        <div class="scale"><span>0 h</span><span>12 h</span><span>24 h</span></div>
+      </div>
+      <fieldset class="q" data-group="pliegoDificil">
+        <legend>¿Qué es lo que más tiempo te lleva? <span class="hint">Puedes marcar varias.</span></legend>
+        <div class="chips">
+          <button type="button" class="chip">Entender el objeto</button><button type="button" class="chip">Requisitos y solvencia</button>
+          <button type="button" class="chip">Criterios de adjudicación</button><button type="button" class="chip">Los anexos</button>
+          <button type="button" class="chip">Plazos y garantías</button><button type="button" class="chip">Buscar datos entre documentos</button>
+        </div>
+      </fieldset>
+      <fieldset class="q" data-group="requisito" data-single="1">
+        <legend>¿Alguna vez se os ha pasado un requisito importante?</legend>
+        <div class="chips">
+          <button type="button" class="chip">Sí, y costó la licitación</button><button type="button" class="chip">Sí, pero se pilló a tiempo</button>
+          <button type="button" class="chip">No que yo recuerde</button>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- 3 -->
+    <section class="step" data-title="Mediciones y precios">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17 17 3l4 4L7 21H3z"/><path d="m13 7 4 4M10 10l2 2M7 13l2 2"/></svg></div>
+      <h2>Mediciones y precios</h2>
+      <p class="lead">Sacar cantidades de planos, PDFs y Excel, y ponerles precio.</p>
+      <div class="q">
+        <label id="lblMed">Horas de mediciones y precios por licitación</label>
+        <div class="numrow">
+          <button type="button" class="stepper" data-num="mediciones" data-delta="-0.5" aria-label="Media hora menos">−</button>
+          <div class="numval"><b id="val-mediciones">8</b><span>horas por licitación</span></div>
+          <button type="button" class="stepper" data-num="mediciones" data-delta="0.5" aria-label="Media hora más">+</button>
+        </div>
+        <input type="range" id="rng-mediciones" min="0" max="40" step="0.5" value="8" aria-labelledby="lblMed">
+        <div class="scale"><span>0 h</span><span>20 h</span><span>40 h</span></div>
+      </div>
+      <fieldset class="q" data-group="fuentePrecios">
+        <legend>¿De dónde salen los precios? <span class="hint">Puedes marcar varias.</span></legend>
+        <div class="chips">
+          <button type="button" class="chip">Base de precios propia</button><button type="button" class="chip">Proveedores</button>
+          <button type="button" class="chip">Histórico de obras</button><button type="button" class="chip">Bases públicas</button>
+          <button type="button" class="chip">Subcontratas</button>
+        </div>
+      </fieldset>
+      <div class="q">
+        <label id="lblComp">Y de esas horas, ¿cuántas son solo comprobar que un precio no se desvía de lo normal?</label>
+        <div class="numrow">
+          <button type="button" class="stepper" data-num="comprobar" data-delta="-0.5" aria-label="Media hora menos">−</button>
+          <div class="numval"><b id="val-comprobar">2</b><span>horas de comprobación</span></div>
+          <button type="button" class="stepper" data-num="comprobar" data-delta="0.5" aria-label="Media hora más">+</button>
+        </div>
+        <input type="range" id="rng-comprobar" min="0" max="16" step="0.5" value="2" aria-labelledby="lblComp">
+        <div class="scale"><span>0 h</span><span>8 h</span><span>16 h</span></div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="step" data-title="Comparar ofertas">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v18M16 3v18M3 8h5M3 16h5M16 8h5M16 16h5"/></svg></div>
+      <h2>Comparar ofertas de subcontratas</h2>
+      <p class="lead">Poner en una tabla comparable lo que llega en formatos distintos.</p>
+      <div class="q">
+        <label id="lblOfertas">¿Cuántas ofertas de subcontratas recibís por licitación?</label>
+        <div class="numrow">
+          <button type="button" class="stepper" data-num="ofertas" data-delta="-1" aria-label="Una menos">−</button>
+          <div class="numval"><b id="val-ofertas">10</b><span>ofertas por licitación</span></div>
+          <button type="button" class="stepper" data-num="ofertas" data-delta="1" aria-label="Una más">+</button>
+        </div>
+        <input type="range" id="rng-ofertas" min="0" max="60" step="1" value="10" aria-labelledby="lblOfertas">
+        <div class="scale"><span>0</span><span>30</span><span>60</span></div>
+      </div>
+      <fieldset class="q" data-group="formatos">
+        <legend>¿En qué formatos llegan? <span class="hint">Puedes marcar varios.</span></legend>
+        <div class="chips">
+          <button type="button" class="chip">PDF</button><button type="button" class="chip">Excel</button>
+          <button type="button" class="chip">Correo sin adjunto</button><button type="button" class="chip">Papel / escaneado</button>
+          <button type="button" class="chip">WhatsApp</button>
+        </div>
+      </fieldset>
+      <div class="q">
+        <label id="lblComparar">Horas para dejarlas comparables</label>
+        <div class="numrow">
+          <button type="button" class="stepper" data-num="comparar" data-delta="-0.5" aria-label="Media hora menos">−</button>
+          <div class="numval"><b id="val-comparar">4</b><span>horas por licitación</span></div>
+          <button type="button" class="stepper" data-num="comparar" data-delta="0.5" aria-label="Media hora más">+</button>
+        </div>
+        <input type="range" id="rng-comparar" min="0" max="24" step="0.5" value="4" aria-labelledby="lblComparar">
+        <div class="scale"><span>0 h</span><span>12 h</span><span>24 h</span></div>
+      </div>
+      <fieldset class="q" data-group="compararDificil">
+        <legend>¿Qué es lo más difícil de comparar? <span class="hint">Puedes marcar varias.</span></legend>
+        <div class="chips">
+          <button type="button" class="chip">Lo que incluye</button><button type="button" class="chip">Lo que no incluye</button>
+          <button type="button" class="chip">El precio</button><button type="button" class="chip">Plazos y condiciones</button>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- 5 -->
+    <section class="step" data-title="Redactar y revisar">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
+      <h2>Redactar, revisar y rehacer</h2>
+      <p class="lead">Anexos, oferta económica, revisión previa y correcciones.</p>
+      <div class="q">
+        <label id="lblRedactar">Horas rellenando anexos y la oferta económica</label>
+        <div class="numrow">
+          <button type="button" class="stepper" data-num="redactar" data-delta="-0.5" aria-label="Media hora menos">−</button>
+          <div class="numval"><b id="val-redactar">3</b><span>horas por licitación</span></div>
+          <button type="button" class="stepper" data-num="redactar" data-delta="0.5" aria-label="Media hora más">+</button>
+        </div>
+        <input type="range" id="rng-redactar" min="0" max="24" step="0.5" value="3" aria-labelledby="lblRedactar">
+        <div class="scale"><span>0 h</span><span>12 h</span><span>24 h</span></div>
+      </div>
+      <fieldset class="q" data-group="revisor">
+        <legend>¿Quién revisa la oferta antes de presentarla? <span class="hint">Puedes marcar varias.</span></legend>
+        <div class="chips">
+          <button type="button" class="chip">Yo mismo/a</button><button type="button" class="chip">Otro técnico</button>
+          <button type="button" class="chip">Jefe de estudios</button><button type="button" class="chip">Dirección</button>
+          <button type="button" class="chip">Nadie, va directa</button>
+        </div>
+      </fieldset>
+      <div class="q">
+        <label id="lblRevision">Horas de esa revisión</label>
+        <div class="numrow">
+          <button type="button" class="stepper" data-num="revision" data-delta="-0.5" aria-label="Media hora menos">−</button>
+          <div class="numval"><b id="val-revision">2</b><span>horas por licitación</span></div>
+          <button type="button" class="stepper" data-num="revision" data-delta="0.5" aria-label="Media hora más">+</button>
+        </div>
+        <input type="range" id="rng-revision" min="0" max="16" step="0.5" value="2" aria-labelledby="lblRevision">
+        <div class="scale"><span>0 h</span><span>8 h</span><span>16 h</span></div>
+      </div>
+      <div class="q">
+        <label id="lblRehacer">Horas que se pierden rehaciendo cosas por errores o falta de un documento</label>
+        <div class="numrow">
+          <button type="button" class="stepper" data-num="rehacer" data-delta="-0.5" aria-label="Media hora menos">−</button>
+          <div class="numval"><b id="val-rehacer">2</b><span>horas por licitación</span></div>
+          <button type="button" class="stepper" data-num="rehacer" data-delta="0.5" aria-label="Media hora más">+</button>
+        </div>
+        <input type="range" id="rng-rehacer" min="0" max="16" step="0.5" value="2" aria-labelledby="lblRehacer">
+        <div class="scale"><span>0 h</span><span>8 h</span><span>16 h</span></div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="step" data-title="Lo que más pesa">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div>
+      <h2>Lo que más pesa</h2>
+      <p class="lead">Aquí está la parte que más me ayuda: qué te quitarías y qué no soltarías nunca.</p>
+      <fieldset class="q" data-group="quitar">
+        <legend>Si pudieras quitarte una tarea de encima, ¿cuál sería? <span class="hint">Puedes marcar varias.</span></legend>
+        <div class="chips">
+          <button type="button" class="chip">Leer pliegos</button><button type="button" class="chip">Mediciones</button>
+          <button type="button" class="chip">Pedir y perseguir ofertas</button><button type="button" class="chip">Comparar ofertas</button>
+          <button type="button" class="chip">Rellenar anexos</button><button type="button" class="chip">Rehacer por errores</button>
+        </div>
+      </fieldset>
+      <fieldset class="q" data-group="nodelegar">
+        <legend>¿Qué parte no delegarías nunca en una máquina, ni aunque fuera perfecta?</legend>
+        <div class="chips">
+          <button type="button" class="chip">Decidir el precio final</button><button type="button" class="chip">Elegir subcontratas</button>
+          <button type="button" class="chip">La revisión final</button><button type="button" class="chip">Negociar</button>
+          <button type="button" class="chip">Nada, todo es delegable</button>
+        </div>
+      </fieldset>
+      <div class="q">
+        <label for="comentario">Algo más que debería saber <span class="hint">Opcional. Un ejemplo real vale oro.</span></label>
+        <textarea id="comentario" placeholder="Por ejemplo: lo peor es cuando el pliego llega un viernes…"></textarea>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="step" data-title="Herramientas y valor">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5L3 17.6V21h3.4l6.3-6.3a4 4 0 0 0 5-5.4l-2.8 2.8-2.5-.7-.7-2.5z"/></svg></div>
+      <h2>Herramientas y valor</h2>
+      <p class="lead">Con qué trabajas hoy y qué valor tendría recuperar horas.</p>
+      <fieldset class="q" data-group="herramientas">
+        <legend>¿Qué herramientas usas hoy? <span class="hint">Puedes marcar varias.</span></legend>
+        <div class="chips">
+          <button type="button" class="chip">Presto</button><button type="button" class="chip">Arquímedes</button>
+          <button type="button" class="chip">Excel</button><button type="button" class="chip">Drive / SharePoint</button>
+          <button type="button" class="chip">Correo</button><button type="button" class="chip">PLACSP</button>
+          <button type="button" class="chip">Otra</button>
+        </div>
+      </fieldset>
+      <fieldset class="q" data-group="valor" data-single="1">
+        <legend>Si una herramienta te devolviera 10 horas al mes, ¿qué valor tendría para tu empresa?</legend>
+        <div class="chips">
+          <button type="button" class="chip">Menos de 100 €/mes</button><button type="button" class="chip">100–300 €/mes</button>
+          <button type="button" class="chip">300–600 €/mes</button><button type="button" class="chip">600–1.000 €/mes</button>
+          <button type="button" class="chip">Más de 1.000 €/mes</button><button type="button" class="chip">No lo sé</button>
+        </div>
+      </fieldset>
+      <fieldset class="q" data-group="piloto" data-single="1">
+        <legend>¿Te gustaría probar algo así con una licitación real, sin compromiso?</legend>
+        <div class="chips">
+          <button type="button" class="chip">Sí, contad conmigo</button><button type="button" class="chip">Quizá, según el momento</button>
+          <button type="button" class="chip">No, gracias</button>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- 8 -->
+    <section class="step" data-title="Resumen y envío">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+      <h2>Tu resumen</h2>
+      <p class="lead">Esto es lo que suman tus respuestas. Si algo no cuadra, vuelve atrás y ajústalo.</p>
+      <div class="sum-total">
+        <div><b id="sumEstudio">—</b><span>horas por estudio</span></div>
+        <div><b id="sumMes">—</b><span>horas al mes estudiando</span></div>
+      </div>
+      <div id="sumRows"></div>
+      <p class="note" style="margin-top:16px"><strong>Cómo se envía:</strong> pulsa «Enviar respuestas a Borja» y le llegarán directamente por correo. No tienes que abrir tu correo ni enviar nada más: verás una página de confirmación del envío y ya está.</p>
+      <div class="q">
+        <label for="nombre">Tu nombre <span class="hint">Para saber quién me ha hecho el favor. Puedes dejarlo en blanco.</span></label>
+        <input type="text" id="nombre" autocomplete="name" placeholder="Nombre y apellidos">
+      </div>
+      <div class="grid2">
+        <div class="q" style="margin-top:0">
+          <label for="empresa">Empresa <span class="hint">Opcional</span></label>
+          <input type="text" id="empresa" autocomplete="organization" placeholder="Empresa">
+        </div>
+        <div class="q" style="margin-top:0">
+          <label for="rol">Tu rol <span class="hint">Opcional</span></label>
+          <input type="text" id="rol" placeholder="Técnico de estudios…">
+        </div>
+      </div>
+      <form id="formEnvio" action="https://formsubmit.co/borja725@gmail.com" method="POST">
+        <input type="hidden" name="_subject" id="fsSubject" value="Respuestas técnico de estudios">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_next" id="fsNext" value="">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div id="fsFields"></div>
+        <button type="submit" class="btn mail" id="btnMail">Enviar respuestas a Borja</button>
+      </form>
+      <div id="fallback">
+        <button type="button" class="btn wide" id="btnCopy">Copiar respuestas (para pegar donde quieras)</button>
+        <button type="button" class="btn wide" id="btnDownload">Descargar respuestas en un archivo</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <p class="foot">Gracias por tu tiempo. Es un proyecto personal de Borja: tus respuestas solo las ve él y no se usan para venderte nada.</p>
+</div>
+
+<nav class="nav" aria-label="Navegación del formulario">
+  <div class="inner">
+    <button type="button" class="btn ghost hidden" id="btnBack">← Atrás</button>
+    <button type="button" class="btn primary" id="btnNext">Siguiente →</button>
+  </div>
+</nav>
+
+<script>
+(function(){
+  var nums = {licitaciones:4, pliego:4, mediciones:8, comprobar:2, ofertas:10, comparar:4, redactar:3, revision:2, rehacer:2};
+  var groups = {};
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var cur = 0;
+
+  function fmt(n){ return (Math.round(n*10)/10).toString().replace(".", ","); }
+
+  function setNum(key, v){
+    var rng = document.getElementById("rng-"+key);
+    v = Math.max(parseFloat(rng.min), Math.min(parseFloat(rng.max), v));
+    nums[key] = v;
+    rng.value = v;
+    document.getElementById("val-"+key).textContent = fmt(v);
+  }
+  Object.keys(nums).forEach(function(k){
+    var rng = document.getElementById("rng-"+k);
+    rng.addEventListener("input", function(){ setNum(k, parseFloat(rng.value)); });
+  });
+  document.querySelectorAll(".stepper").forEach(function(b){
+    b.addEventListener("click", function(){
+      setNum(b.getAttribute("data-num"), nums[b.getAttribute("data-num")] + parseFloat(b.getAttribute("data-delta")));
+    });
+  });
+
+  document.querySelectorAll("fieldset[data-group]").forEach(function(fs){
+    var name = fs.getAttribute("data-group"), single = fs.hasAttribute("data-single");
+    groups[name] = [];
+    fs.querySelectorAll(".chip").forEach(function(chip){
+      chip.setAttribute("aria-pressed","false");
+      chip.addEventListener("click", function(){
+        var on = chip.getAttribute("aria-pressed") === "true";
+        if (single) fs.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+        chip.setAttribute("aria-pressed", on ? "false" : "true");
+        groups[name] = Array.prototype.slice.call(fs.querySelectorAll('.chip[aria-pressed="true"]'))
+          .map(function(c){ return c.textContent.trim(); });
+      });
+    });
+  });
+
+  var fases = [
+    ["Leer y entender el pliego","pliego"],
+    ["Mediciones y precios","mediciones"],
+    ["Comparar ofertas de subcontratas","comparar"],
+    ["Redactar anexos y oferta","redactar"],
+    ["Revisión antes de presentar","revision"],
+    ["Rehacer por errores o falta de documentos","rehacer"]
+  ];
+  function totalEstudio(){ return fases.reduce(function(s,f){ return s + nums[f[1]]; }, 0); }
+
+  function renderSummary(){
+    var total = totalEstudio();
+    document.getElementById("sumEstudio").textContent = fmt(total) + " h";
+    document.getElementById("sumMes").textContent = fmt(total * nums.licitaciones) + " h";
+    document.getElementById("sumRows").innerHTML = fases.map(function(f){
+      var v = nums[f[1]], pct = total ? Math.round(v/total*100) : 0;
+      return '<div class="srow"><span>'+f[0]+'</span><b>'+fmt(v)+' h · '+pct+'%</b>'+
+             '<span class="track"><i style="width:'+pct+'%"></i></span></div>';
+    }).join("");
+  }
+
+  function show(i){
+    cur = Math.max(0, Math.min(steps.length-1, i));
+    steps.forEach(function(s,idx){ s.classList.toggle("active", idx===cur); });
+    document.getElementById("stepLabel").textContent = steps[cur].getAttribute("data-title");
+    document.getElementById("stepCount").textContent = "Paso " + (cur+1) + " de " + steps.length;
+    document.getElementById("barFill").style.width = ((cur+1)/steps.length*100) + "%";
+    document.getElementById("btnBack").classList.toggle("hidden", cur===0);
+    var next = document.getElementById("btnNext");
+    next.classList.toggle("hidden", cur===steps.length-1);
+    next.textContent = cur===steps.length-2 ? "Ver mi resumen →" : "Siguiente →";
+    if (cur===steps.length-1) renderSummary();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.getElementById("btnNext").addEventListener("click", function(){ show(cur+1); });
+  document.getElementById("btnBack").addEventListener("click", function(){ show(cur-1); });
+
+  function val(id){ return document.getElementById(id).value.trim(); }
+  function g(name){ return groups[name] && groups[name].length ? groups[name].join(", ") : "—"; }
+
+  function texto(){
+    var total = totalEstudio();
+    var lines = [
+      "RESPUESTAS — Técnico de estudios",
+      "================================",
+      "Nombre: " + (val("nombre") || "—"),
+      "Empresa: " + (val("empresa") || "—"),
+      "Rol: " + (val("rol") || "—"),
+      "",
+      "VOLUMEN",
+      "- Licitaciones estudiadas al mes: " + fmt(nums.licitaciones),
+      "- De las que llegan, se presentan: " + g("presentadas"),
+      "- Duración de un estudio típico: " + g("duracion"),
+      "",
+      "HORAS POR LICITACIÓN"
+    ];
+    fases.forEach(function(f){ lines.push("- " + f[0] + ": " + fmt(nums[f[1]]) + " h"); });
+    lines.push("- (de mediciones, solo comprobar precios: " + fmt(nums.comprobar) + " h)");
+    lines.push("TOTAL POR ESTUDIO: " + fmt(total) + " h");
+    lines.push("TOTAL AL MES (" + fmt(nums.licitaciones) + " licitaciones): " + fmt(total*nums.licitaciones) + " h");
+    lines.push("");
+    lines.push("PLIEGO");
+    lines.push("- Lo que más tiempo lleva: " + g("pliegoDificil"));
+    lines.push("- ¿Se ha pasado un requisito?: " + g("requisito"));
+    lines.push("");
+    lines.push("MEDICIONES Y PRECIOS");
+    lines.push("- Fuente de precios: " + g("fuentePrecios"));
+    lines.push("");
+    lines.push("OFERTAS DE SUBCONTRATAS");
+    lines.push("- Ofertas recibidas por licitación: " + fmt(nums.ofertas));
+    lines.push("- Formatos: " + g("formatos"));
+    lines.push("- Lo más difícil de comparar: " + g("compararDificil"));
+    lines.push("");
+    lines.push("REDACCIÓN Y REVISIÓN");
+    lines.push("- Quién revisa: " + g("revisor"));
+    lines.push("");
+    lines.push("LO QUE MÁS PESA");
+    lines.push("- Tarea que se quitaría: " + g("quitar"));
+    lines.push("- No delegaría nunca: " + g("nodelegar"));
+    lines.push("- Comentario: " + (val("comentario") || "—"));
+    lines.push("");
+    lines.push("HERRAMIENTAS Y VALOR");
+    lines.push("- Herramientas: " + g("herramientas"));
+    lines.push("- Valor de recuperar 10 h/mes: " + g("valor"));
+    lines.push("- ¿Probaría un piloto?: " + g("piloto"));
+    return lines.join("\n");
+  }
+
+  var status = document.getElementById("status");
+  var enviado = false;
+  // Envio normal de FormSubmit (sin AJAX): al pulsar Enviar, el navegador hace
+  // un POST clasico a formsubmit.co, que en el primer envio manda a Borja el
+  // correo de activacion y despues entrega las respuestas en su correo.
+  // La persona no abre su correo ni envia nada mas; ve la confirmacion de FormSubmit.
+  document.getElementById("formEnvio").addEventListener("submit", function(ev){
+    if (enviado) { ev.preventDefault(); return; }
+    enviado = true;
+    var total = totalEstudio();
+    var nextEl = document.getElementById("fsNext");
+    if (location.protocol.indexOf("http") === 0) {
+      nextEl.value = new URL("gracias.html", location.href).href;
+    } else {
+      nextEl.parentNode.removeChild(nextEl);
+    }
+    document.getElementById("fsSubject").value =
+      "Respuestas técnico de estudios" + (val("nombre") ? " — " + val("nombre") : "");
+    var datos = {
+      "Nombre": val("nombre") || "—",
+      "Empresa": val("empresa") || "—",
+      "Rol": val("rol") || "—",
+      "Licitaciones estudiadas al mes": fmt(nums.licitaciones),
+      "De las que llegan, se presentan": g("presentadas"),
+      "Duración de un estudio típico": g("duracion"),
+      "Horas — Leer y entender el pliego": fmt(nums.pliego) + " h",
+      "Horas — Mediciones y precios": fmt(nums.mediciones) + " h",
+      "Horas — Solo comprobar precios": fmt(nums.comprobar) + " h",
+      "Horas — Comparar ofertas de subcontratas": fmt(nums.comparar) + " h",
+      "Horas — Redactar anexos y oferta": fmt(nums.redactar) + " h",
+      "Horas — Revisión antes de presentar": fmt(nums.revision) + " h",
+      "Horas — Rehacer por errores": fmt(nums.rehacer) + " h",
+      "TOTAL horas por estudio": fmt(total) + " h",
+      "TOTAL horas al mes": fmt(total * nums.licitaciones) + " h",
+      "Pliego: lo que más tiempo lleva": g("pliegoDificil"),
+      "¿Se ha pasado un requisito?": g("requisito"),
+      "Fuente de precios": g("fuentePrecios"),
+      "Ofertas de subcontratas por licitación": fmt(nums.ofertas),
+      "Formatos de las ofertas": g("formatos"),
+      "Lo más difícil de comparar": g("compararDificil"),
+      "Quién revisa la oferta": g("revisor"),
+      "Tarea que se quitaría": g("quitar"),
+      "No delegaría nunca": g("nodelegar"),
+      "Comentario": val("comentario") || "—",
+      "Herramientas que usa": g("herramientas"),
+      "Valor de recuperar 10 h/mes": g("valor"),
+      "¿Probaría un piloto?": g("piloto")
+    };
+    var cont = document.getElementById("fsFields");
+    cont.innerHTML = "";
+    Object.keys(datos).forEach(function(k){
+      var inp = document.createElement("input");
+      inp.type = "hidden";
+      inp.name = k;
+      inp.value = datos[k];
+      cont.appendChild(inp);
+    });
+    var btn = document.getElementById("btnMail");
+    btn.textContent = "Enviando…";
+    status.className = "status";
+    status.textContent = "";
+    // Sin preventDefault: el navegador envia el formulario de la forma normal.
+  });
+  document.getElementById("btnCopy").addEventListener("click", function(){
+    var t = texto();
+    function done(){ status.textContent = "Respuestas copiadas. Pégalas en un correo o mensaje para Borja."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ status.textContent = "No se pudo copiar automáticamente; usa el botón de correo."; }
+      document.body.removeChild(ta);
+    }
+  });
+  document.getElementById("btnDownload").addEventListener("click", function(){
+    var blob = new Blob([texto()], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "respuestas-tecnico-de-estudios.txt";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    status.textContent = "Archivo descargado. Envíalo a Borja cuando quieras.";
+  });
+
+  show(0);
+})();
+</script>
+</body>
+</html>
