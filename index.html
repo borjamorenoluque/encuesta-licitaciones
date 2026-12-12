@@ -573,7 +573,7 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
       nextEl.parentNode.removeChild(nextEl);
     }
     document.getElementById("fsSubject").value =
-      "Respuestas técnico de estudios" + (val("nombre") ? " — " + val("nombre") : "");
+      "Respuestas tecnico de estudios" + (val("nombre") ? " - " + val("nombre") : "");
     var datos = {
       "Nombre": val("nombre") || "—",
       "Empresa": val("empresa") || "—",
@@ -609,7 +609,8 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
     Object.keys(datos).forEach(function(k){
       var inp = document.createElement("input");
       inp.type = "hidden";
-      inp.name = k;
+      inp.name = k.normalize("NFD").replace(/[̀-ͯ]/g, "")
+        .replace(/[^A-Za-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
       inp.value = datos[k];
       cont.appendChild(inp);
     });
